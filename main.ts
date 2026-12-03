@@ -21,8 +21,15 @@ mkdirSync(outDir, { recursive: true });
 const target = join(outDir, "entry.txt");
 writeFileSync(target, EMOJI, "utf8");
 
-// Re-read and prove the file holds exactly the one emoji before exiting.
+// Re-read and prove the file holds exactly the one emoji before exiting:
+// one code point, four bytes, inside the 1–280 character gate, not blank.
 const back = readFileSync(target, "utf8");
 if (back !== EMOJI) {
   throw new Error(`entry.txt mismatch: expected exactly ${EMOJI}`);
+}
+if ([...back].length !== 1 || Buffer.byteLength(back, "utf8") !== 4) {
+  throw new Error("entry.txt must hold exactly one emoji");
+}
+if (back.length < 1 || back.length > 280 || back.trim().length === 0) {
+  throw new Error("entry.txt fails the 1–280 character gate");
 }
